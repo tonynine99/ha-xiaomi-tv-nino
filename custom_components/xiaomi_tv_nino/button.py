@@ -5,9 +5,8 @@ from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 
-from .const import DEFAULT_SMARTTUBE_URL, DIGIT_KEYS, DOMAIN, REMOTE_KEYS
+from .const import APP_BUTTONS, DOMAIN, REMOTE_KEYS
 from .coordinator import XiaomiTVNinoCoordinator
-
 
 async def async_setup_entry(
     hass: HomeAssistant,
@@ -20,13 +19,11 @@ async def async_setup_entry(
     for key_id, (label, key_code, icon) in REMOTE_KEYS.items():
         entities.append(XiaomiTVNinoKeyButton(coordinator, key_id, label, key_code, icon))
 
-    for key_id, (label, key_code, icon) in DIGIT_KEYS.items():
-        entities.append(XiaomiTVNinoKeyButton(coordinator, key_id, label, key_code, icon))
+    for app_id, (label, app_uri, icon) in APP_BUTTONS.items():
+        link = coordinator.iptv_url if app_id == "launch_ott" else app_uri
+        entities.append(XiaomiTVNinoAppButton(coordinator, app_id, label, link, icon))
 
-    entities.append(XiaomiTVNinoLaunchSmartTubeButton(coordinator))
-    entities.append(XiaomiTVNinoLaunchIPTVButton(coordinator))
     async_add_entities(entities)
-
 
 class _BaseXiaomiButton(ButtonEntity):
     _attr_has_entity_name = True
@@ -49,7 +46,6 @@ class _BaseXiaomiButton(ButtonEntity):
     def available(self) -> bool:
         return self._coordinator.is_connected
 
-
 class XiaomiTVNinoKeyButton(_BaseXiaomiButton):
     def __init__(
         self,
@@ -65,18 +61,17 @@ class XiaomiTVNinoKeyButton(_BaseXiaomiButton):
     async def async_press(self) -> None:
         await self._coordinator.async_send_key(self._key_code)
 
-
-class XiaomiTVNinoLaunchSmartTubeButton(_BaseXiaomiButton):
-    def __init__(self, coordinator: XiaomiTVNinoCoordinator) -> None:
-        super().__init__(coordinator, "launch_smarttube", "Launch SmartTube / YouTube", "mdi:youtube")
+class XiaomiTVNinoAppButton(_BaseXiaomiButton):
+    def __init__(
+        self,
+        coordinator: XiaomiTVNinoCoordinator,
+        app_id: str,
+        name: str,
+        app_uri: str,
+        icon: str,
+    ) -> None:
+        super().__init__(coordinator, app_id, name, icon)
+        self._app_uri = app_uri
 
     async def async_press(self) -> None:
-        await self._coordinator.async_launch_app(DEFAULT_SMARTTUBE_URL)
-
-
-class XiaomiTVNinoLaunchIPTVButton(_BaseXiaomiButton):
-    def __init__(self, coordinator: XiaomiTVNinoCoordinator) -> None:
-        super().__init__(coordinator, "launch_iptv", "Launch OTT Navigator / IPTV", "mdi:television-classic")
-
-    async def async_press(self) -> None:
-        await self._coordinator.async_launch_app(self._coordinator.iptv_url)
+        await self._coordinator.async_launch_app(self._app_uri)
