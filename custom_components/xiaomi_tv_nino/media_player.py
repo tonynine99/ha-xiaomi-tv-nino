@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from urllib.parse import quote
+import hashlib
 
 from homeassistant.components.media_player import (
     MediaPlayerDeviceClass,
@@ -29,7 +29,8 @@ _APP_THEMES: dict[str, tuple[str, str, str]] = {
     "VLC Player": ("#231409", "#ff8800", "VLC PLAYER"),
 }
 
-def _build_retro_poster_data_url(app_label: str) -> str:
+
+def _build_retro_poster_svg(app_label: str) -> bytes:
     bg, accent, badge = _APP_THEMES.get(app_label, ("#141824", "#4cc9f0", app_label.upper()[:18]))
     safe_title = app_label.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
     safe_badge = badge.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
@@ -55,7 +56,8 @@ def _build_retro_poster_data_url(app_label: str) -> str:
         f'<rect x="76" y="366" width="648" height="6" rx="3" fill="url(#rb)" opacity="0.85"/>'
         f'</svg>'
     )
-    return f"data:image/svg+xml;utf8,{quote(svg)}"
+    return svg.encode("utf-8")
+
 
 async def async_setup_entry(
     hass: HomeAssistant,
@@ -64,6 +66,7 @@ async def async_setup_entry(
 ) -> None:
     coordinator: XiaomiTVNinoCoordinator = hass.data[DOMAIN][entry.entry_id]
     async_add_entities([XiaomiTVNinoMediaPlayer(coordinator)])
+
 
 class XiaomiTVNinoMediaPlayer(MediaPlayerEntity):
     _attr_has_entity_name = True
@@ -136,11 +139,17 @@ class XiaomiTVNinoMediaPlayer(MediaPlayerEntity):
         return self._coordinator.friendly_app_name or "Xiaomi TV 4S"
 
     @property
-    def media_image_url(self) -> str | None:
+    def media_image_hash(self) -> str | None:
         if not self._coordinator.effective_is_on:
             return None
         label = self._coordinator.friendly_app_name or "Xiaomi TV 4S"
-        return _build_retro_poster_data_url(label)
+        return hashlib.sha256(label.encode("utf-8")).hexdigest()[:16]
+
+    async def async_get_media_image(self) -> tuple[bytes | None, str | None]:
+        if not self._coordinator.effective_is_on:
+            return None, None
+        label = self._coordinator.friendly_app_name or "Xiaomi TV 4S"
+        return _build_retro_poster_svg(label), "image/svg+xml"
 
     async def async_turn_on(self) -> None:
         await self._coordinator.async_turn_on()
@@ -174,3 +183,4 @@ class XiaomiTVNinoMediaPlayer(MediaPlayerEntity):
 
     async def async_media_previous_track(self) -> None:
         await self._coordinator.async_send_key("CHANNEL_DOWN")
+
