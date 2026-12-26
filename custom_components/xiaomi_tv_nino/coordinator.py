@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 import asyncio
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 import json
 import logging
 from pathlib import Path
@@ -20,13 +20,11 @@ from homeassistant.helpers.event import async_track_time_interval
 from .const import (
     CERT_FILE,
     CONF_HOST,
-    CONF_IPTV_URL,
     CONF_MAC,
     CONF_NAME,
     CONF_POWER_CYCLE_WAKE,
     CONF_POWER_SENSOR,
     CONF_WAKE_ENTITY,
-    DEFAULT_IPTV_URL,
     DEFAULT_NAME,
     DOMAIN,
     ENERGY_FILE,
@@ -35,9 +33,9 @@ from .const import (
     WAKE_COOLDOWN_SECONDS,
     format_app_name,
 )
-from datetime import timedelta
 
 _LOGGER = logging.getLogger(__name__)
+
 
 def _send_magic_packet(mac_address: str) -> None:
     clean = mac_address.replace(":", "").replace("-", "").strip()
@@ -47,6 +45,7 @@ def _send_magic_packet(mac_address: str) -> None:
     with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as sock:
         sock.setsockopt(socket.SOL_SOCKET, socket.SO_BROADCAST, 1)
         sock.sendto(packet, ("255.255.255.255", 9))
+
 
 class XiaomiTVNinoCoordinator:
     def __init__(self, hass: HomeAssistant, entry: ConfigEntry) -> None:
@@ -61,7 +60,6 @@ class XiaomiTVNinoCoordinator:
         self.wake_entity: str | None = opts.get(CONF_WAKE_ENTITY)
         self.power_cycle_wake: bool = opts.get(CONF_POWER_CYCLE_WAKE, True)
         self.power_sensor: str | None = opts.get(CONF_POWER_SENSOR)
-        self.iptv_url: str = opts.get(CONF_IPTV_URL, DEFAULT_IPTV_URL)
 
         storage = Path(hass.config.path(".storage"))
         storage.mkdir(parents=True, exist_ok=True)
