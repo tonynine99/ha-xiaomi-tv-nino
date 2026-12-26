@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from pathlib import Path
+import re
 from typing import Any
 
 from androidtvremote2 import AndroidTVRemote, CannotConnect, InvalidAuth
@@ -15,6 +16,7 @@ from .const import (
     CERT_FILE,
     CONF_HOST,
     CONF_IPTV_URL,
+    CONF_MAC,
     CONF_NAME,
     CONF_POWER_CYCLE_WAKE,
     CONF_POWER_SENSOR,
@@ -24,6 +26,15 @@ from .const import (
     DOMAIN,
     KEY_FILE,
 )
+
+
+def _normalize_mac(raw_mac: str | None) -> str:
+    if not raw_mac:
+        return ""
+    cleaned = re.sub(r"[^0-9a-fA-F]", "", raw_mac.strip())
+    if len(cleaned) != 12:
+        raise ValueError("invalid_mac")
+    return ":".join(cleaned[i : i + 2].upper() for i in range(0, 12, 2))
 
 
 class XiaomiTVNinoConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
@@ -127,13 +138,23 @@ class XiaomiTVNinoOptionsFlow(config_entries.OptionsFlow):
     async def async_step_init(
         self, user_input: dict[str, Any] | None = None
     ) -> FlowResult:
-        if user_input is not None:
-            return self.async_create_entry(title="", data=user_input)
-
+        errors: dict[str, str] = {}
         opts = {**self._config_entry.data, **self._config_entry.options}
+
+        if user_input is not None:
+            try:
+                cleaned_data = dict(user_input)
+                cleaned_data[CONF_MAC] = _normalize_mac(user_input.get(CONF_MAC))
+                return self.async_create_entry(title="", data=cleaned_data)
+            except ValueError:
+                errors[CONF_MAC] = "invalid_mac"
 
         schema = vol.Schema(
             {
+                vol.Optional(
+                    CONF_MAC,
+                    description={"suggested_value": opts.get(CONF_MAC, "")},
+                ): str,
                 vol.Optional(
                     CONF_WAKE_ENTITY,
                     description={"suggested_value": opts.get(CONF_WAKE_ENTITY)},
@@ -156,4 +177,4 @@ class XiaomiTVNinoOptionsFlow(config_entries.OptionsFlow):
                 ): str,
             }
         )
-        return self.async_show_form(step_id="init", data_schema=schema)
+        return self.async_show_form(step_id="init", data_schema=schema, errors=errors)
