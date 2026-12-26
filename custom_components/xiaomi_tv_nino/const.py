@@ -37,6 +37,7 @@ REMOTE_KEYS: dict[str, tuple[str, str, str]] = {
     "volume_up": ("◉ 🔊 Volume Up", "VOLUME_UP", "mdi:volume-plus"),
     "play_pause": ("◰ ⏯ Play / Pause", "MEDIA_PLAY_PAUSE", "mdi:play-pause"),
     "stop": ("◰ ⏹ Stop", "MEDIA_STOP", "mdi:stop"),
+    "power_on": ("◲ ⏻ Power On", "POWER_ON", "mdi:power-plug"),
     "power_off": ("◲ ⏻ Power Off", "POWER", "mdi:power"),
 }
 
