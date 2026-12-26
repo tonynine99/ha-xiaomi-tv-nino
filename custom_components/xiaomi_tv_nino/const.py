@@ -7,17 +7,13 @@ CONF_MAC = "mac"
 CONF_WAKE_ENTITY = "wake_entity"
 CONF_POWER_CYCLE_WAKE = "power_cycle_wake"
 CONF_POWER_SENSOR = "power_sensor"
-CONF_IPTV_URL = "iptv_url"
 
 DEFAULT_NAME = "Xiaomi TV 4S"
 DEFAULT_PORT_REMOTE = 6466
 DEFAULT_PORT_PAIRING = 6467
-DEFAULT_IPTV_URL = "https://youtube.com"
 
-SCAN_INTERVAL_SLEEP = 25
 POWER_CYCLE_DELAY = 4
 WAKE_COOLDOWN_SECONDS = 20
-POWER_ON_THRESHOLD_WATTS = 20.0
 
 CERT_FILE = "xiaomi_tv_nino_cert.pem"
 KEY_FILE = "xiaomi_tv_nino_key.pem"
@@ -45,7 +41,7 @@ REMOTE_KEYS: dict[str, tuple[str, str, str]] = {
 
 APP_BUTTONS: dict[str, tuple[str, str, str]] = {
     "launch_smarttube": ("◳ ▶ SmartTube", "https://youtube.com", "mdi:youtube"),
-    "launch_hdmi_cec": ("◳ ⊞ HDMI-CEC", "intent:#Intent;package=com.mediatek.wwtv.tvcenter;end", "mdi:hdmi-port"),
+    "launch_hdmi_cec": ("◳ ⊞ HDMI-CEC", "content://android.media.tv/channel", "mdi:hdmi-port"),
 }
 
 KNOWN_APPS: dict[str, str] = {
