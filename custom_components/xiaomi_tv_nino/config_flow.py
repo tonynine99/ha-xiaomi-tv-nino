@@ -15,13 +15,11 @@ from homeassistant.helpers import selector
 from .const import (
     CERT_FILE,
     CONF_HOST,
-    CONF_IPTV_URL,
     CONF_MAC,
     CONF_NAME,
     CONF_POWER_CYCLE_WAKE,
     CONF_POWER_SENSOR,
     CONF_WAKE_ENTITY,
-    DEFAULT_IPTV_URL,
     DEFAULT_NAME,
     DOMAIN,
     KEY_FILE,
@@ -171,10 +169,6 @@ class XiaomiTVNinoOptionsFlow(config_entries.OptionsFlow):
                 ): selector.EntitySelector(
                     selector.EntitySelectorConfig(domain="sensor")
                 ),
-                vol.Optional(
-                    CONF_IPTV_URL,
-                    default=opts.get(CONF_IPTV_URL, DEFAULT_IPTV_URL),
-                ): str,
             }
         )
         return self.async_show_form(step_id="init", data_schema=schema, errors=errors)
