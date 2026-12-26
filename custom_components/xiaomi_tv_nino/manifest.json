@@ -1,0 +1,12 @@
+{
+  "domain": "xiaomi_tv_nino",
+  "name": "Xiaomi TV 4S (ARU / NINO)",
+  "codeowners": [],
+  "config_flow": true,
+  "documentation": "https://github.com",
+  "iot_class": "local_push",
+  "requirements": [
+    "androidtvremote2==0.3.3"
+  ],
+  "version": "1.0.0"
+}
