@@ -1,0 +1,46 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Connect Xiaomi TV 4S (ARU / NINO)",
+        "description": "Enter the TV IP address and optionally select your Mi Home smart plug.",
+        "data": {
+          "name": "Device Name",
+          "host": "TV IP Address",
+          "wake_entity": "Smart Plug / Wake Switch (Optional)",
+          "power_cycle_wake": "Power-cycle plug if already ON (for Deep Sleep)",
+          "power_sensor": "Smart Plug Power Sensor in Watts (Optional)",
+          "iptv_url": "IPTV / OTT Navigator Launch URL"
+        }
+      },
+      "pair": {
+        "title": "Pair with Xiaomi TV",
+        "description": "Enter the 6-digit PIN code shown on your TV screen.",
+        "data": {
+          "pin": "PIN Code"
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "Cannot reach TV. Make sure TV is ON and on the same network.",
+      "invalid_pin": "Invalid PIN code. Please try again.",
+      "unknown": "Unexpected error occurred."
+    },
+    "abort": {
+      "already_configured": "This TV is already configured."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Xiaomi TV 4S Settings",
+        "data": {
+          "wake_entity": "Smart Plug / Wake Switch (Optional)",
+          "power_cycle_wake": "Power-cycle plug if already ON (for Deep Sleep)",
+          "power_sensor": "Smart Plug Power Sensor in Watts (Optional)",
+          "iptv_url": "IPTV / OTT Navigator Launch URL"
+        }
+      }
+    }
+  }
+}
