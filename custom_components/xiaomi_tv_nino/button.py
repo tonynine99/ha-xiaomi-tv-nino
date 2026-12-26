@@ -8,6 +8,7 @@ from homeassistant.helpers.entity_platform import AddEntitiesCallback
 from .const import APP_BUTTONS, DOMAIN, REMOTE_KEYS
 from .coordinator import XiaomiTVNinoCoordinator
 
+
 async def async_setup_entry(
     hass: HomeAssistant,
     entry: ConfigEntry,
@@ -20,10 +21,10 @@ async def async_setup_entry(
         entities.append(XiaomiTVNinoKeyButton(coordinator, key_id, label, key_code, icon))
 
     for app_id, (label, app_uri, icon) in APP_BUTTONS.items():
-        link = coordinator.iptv_url if app_id == "launch_ott" else app_uri
-        entities.append(XiaomiTVNinoAppButton(coordinator, app_id, label, link, icon))
+        entities.append(XiaomiTVNinoAppButton(coordinator, app_id, label, app_uri, icon))
 
     async_add_entities(entities)
+
 
 class _BaseXiaomiButton(ButtonEntity):
     _attr_has_entity_name = True
@@ -46,6 +47,7 @@ class _BaseXiaomiButton(ButtonEntity):
     def available(self) -> bool:
         return self._coordinator.is_connected
 
+
 class XiaomiTVNinoKeyButton(_BaseXiaomiButton):
     def __init__(
         self,
@@ -60,6 +62,7 @@ class XiaomiTVNinoKeyButton(_BaseXiaomiButton):
 
     async def async_press(self) -> None:
         await self._coordinator.async_send_key(self._key_code)
+
 
 class XiaomiTVNinoAppButton(_BaseXiaomiButton):
     def __init__(
