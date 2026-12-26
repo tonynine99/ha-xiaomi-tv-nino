@@ -33,6 +33,7 @@ OBSOLETE_KEY_IDS = {
     "hdmi_1",
     "hdmi_2",
     "hdmi_3",
+    "menu",
 }
 
 
