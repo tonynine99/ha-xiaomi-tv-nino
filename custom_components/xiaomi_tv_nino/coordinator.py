@@ -4,8 +4,10 @@ import asyncio
 from datetime import datetime, timezone
 import logging
 from pathlib import Path
+import struct
 import time
 from typing import Any
+import zlib
 
 from androidtvremote2 import AndroidTVRemote, CannotConnect, ConnectionClosed
 
@@ -33,6 +35,54 @@ from .const import (
 )
 
 _LOGGER = logging.getLogger(__name__)
+
+
+def _build_tv_brand_png(size: int = 256) -> bytes:
+    """Generate a crisp Mi-orange rounded square TV icon PNG with zero external deps."""
+    raw = bytearray()
+    r_corner = size * 0.22
+    for y in range(size):
+        raw.append(0)
+        for x in range(size):
+            dx = max(r_corner - x, 0.0, x - (size - 1 - r_corner))
+            dy = max(r_corner - y, 0.0, y - (size - 1 - r_corner))
+            dist = (dx * dx + dy * dy) ** 0.5
+            if dist > r_corner + 0.5:
+                raw.extend((0, 0, 0, 0))
+                continue
+            alpha = 255 if dist <= r_corner - 0.5 else int(255 * (r_corner + 0.5 - dist))
+            # TV bezel (white)
+            in_bezel = (0.18 * size <= x <= 0.82 * size) and (0.24 * size <= y <= 0.66 * size)
+            in_screen = (0.23 * size <= x <= 0.77 * size) and (0.29 * size <= y <= 0.61 * size)
+            # TV stand (white)
+            in_neck = (0.46 * size <= x <= 0.54 * size) and (0.66 * size <= y <= 0.74 * size)
+            in_base = (0.33 * size <= x <= 0.67 * size) and (0.74 * size <= y <= 0.79 * size)
+            if (in_bezel and not in_screen) or in_neck or in_base:
+                raw.extend((255, 255, 255, alpha))
+            elif in_screen:
+                raw.extend((255, 138, 61, alpha))
+            else:
+                # Signature Xiaomi orange (#FF6900)
+                raw.extend((255, 105, 0, alpha))
+
+    def chunk(tag: bytes, data: bytes) -> bytes:
+        return struct.pack(">I", len(data)) + tag + data + struct.pack(">I", zlib.crc32(tag + data) & 0xFFFFFFFF)
+
+    ihdr = struct.pack(">IIBBBBB", size, size, 8, 6, 0, 0, 0)
+    return b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", ihdr) + chunk(b"IDAT", zlib.compress(bytes(raw), 9)) + chunk(b"IEND", b"")
+
+
+def _ensure_brand_assets() -> None:
+    brand_dir = Path(__file__).parent / "brand"
+    brand_dir.mkdir(parents=True, exist_ok=True)
+    png_bytes: bytes | None = None
+    for filename in ("icon.png", "logo.png"):
+        target = brand_dir / filename
+        if not target.exists():
+            if png_bytes is None:
+                png_bytes = _build_tv_brand_png(256)
+            target.write_bytes(png_bytes)
+
 
 class XiaomiTVNinoCoordinator:
     def __init__(self, hass: HomeAssistant, entry: ConfigEntry) -> None:
@@ -80,7 +130,6 @@ class XiaomiTVNinoCoordinator:
             hw_version="Ethernet / Wi-Fi TCP :6466 + :6467",
             configuration_url="https://github.com",
         )
-
     @property
     def model_name(self) -> str:
         dev = self._remote.device_info or {}
@@ -145,6 +194,7 @@ class XiaomiTVNinoCoordinator:
 
     def _touch_last_seen(self) -> None:
         self.last_seen = datetime.now(timezone.utc)
+
     @callback
     def _on_is_on_updated(self, is_on: bool) -> None:
         self.is_tv_on = is_on
@@ -175,6 +225,8 @@ class XiaomiTVNinoCoordinator:
         self._notify_listeners()
 
     async def async_setup(self) -> None:
+        await self.hass.async_add_executor_job(_ensure_brand_assets)
+
         self._remote.add_is_on_updated_callback(self._on_is_on_updated)
         self._remote.add_current_app_updated_callback(self._on_current_app_updated)
         self._remote.add_volume_info_updated_callback(self._on_volume_info_updated)
