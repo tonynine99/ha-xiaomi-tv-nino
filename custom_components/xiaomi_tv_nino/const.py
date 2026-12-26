@@ -21,6 +21,7 @@ POWER_ON_THRESHOLD_WATTS = 20.0
 
 CERT_FILE = "xiaomi_tv_nino_cert.pem"
 KEY_FILE = "xiaomi_tv_nino_key.pem"
+ENERGY_FILE = "xiaomi_tv_nino_energy.json"
 
 REMOTE_KEYS: dict[str, tuple[str, str, str]] = {
     "up": ("◈ ▲ Up", "DPAD_UP", "mdi:chevron-up"),
@@ -44,6 +45,7 @@ REMOTE_KEYS: dict[str, tuple[str, str, str]] = {
 
 APP_BUTTONS: dict[str, tuple[str, str, str]] = {
     "launch_smarttube": ("◳ ▶ SmartTube", "https://youtube.com", "mdi:youtube"),
+    "launch_hdmi_cec": ("◳ ⊞ HDMI-CEC", "intent:#Intent;package=com.mediatek.wwtv.tvcenter;end", "mdi:hdmi-port"),
 }
 
 KNOWN_APPS: dict[str, str] = {
