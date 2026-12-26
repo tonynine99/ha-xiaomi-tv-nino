@@ -22,6 +22,8 @@ async def async_setup_entry(
     for app_id, (label, app_uri, icon) in APP_BUTTONS.items():
         entities.append(XiaomiTVNinoAppButton(coordinator, app_id, label, app_uri, icon))
 
+    entities.append(XiaomiTVCheckEnergyButton(coordinator))
+
     async_add_entities(entities)
 
 class _BaseXiaomiButton(ButtonEntity):
@@ -44,7 +46,7 @@ class _BaseXiaomiButton(ButtonEntity):
 
     @property
     def available(self) -> bool:
-        if self._key_id == "power_on":
+        if self._key_id in ("power_on", "check_consumption"):
             return True
         return self._coordinator.is_connected
 
@@ -80,3 +82,19 @@ class XiaomiTVNinoAppButton(_BaseXiaomiButton):
 
     async def async_press(self) -> None:
         await self._coordinator.async_launch_app(self._app_uri)
+
+class XiaomiTVCheckEnergyButton(_BaseXiaomiButton):
+    def __init__(self, coordinator: XiaomiTVNinoCoordinator) -> None:
+        super().__init__(coordinator, "check_consumption", "☇ Check Consumption", "mdi:receipt-text-outline")
+
+    async def async_press(self) -> None:
+        await self.hass.services.async_call(
+            "persistent_notification",
+            "create",
+            {
+                "title": f"☇ {self._coordinator.name} — Energy Report",
+                "message": self._coordinator.energy_history_report,
+                "notification_id": f"xiaomi_tv_energy_{self._coordinator.host}",
+            },
+            blocking=False,
+        )
