@@ -4,6 +4,7 @@ import asyncio
 from datetime import datetime, timezone
 import logging
 from pathlib import Path
+import socket
 import time
 from typing import Any
 
@@ -18,6 +19,7 @@ from .const import (
     CERT_FILE,
     CONF_HOST,
     CONF_IPTV_URL,
+    CONF_MAC,
     CONF_NAME,
     CONF_POWER_CYCLE_WAKE,
     CONF_POWER_SENSOR,
@@ -34,6 +36,17 @@ from .const import (
 
 _LOGGER = logging.getLogger(__name__)
 
+
+def _send_magic_packet(mac_address: str) -> None:
+    clean = mac_address.replace(":", "").replace("-", "").strip()
+    if len(clean) != 12:
+        return
+    packet = b"\xff" * 6 + bytes.fromhex(clean) * 16
+    with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as sock:
+        sock.setsockopt(socket.SOL_SOCKET, socket.SO_BROADCAST, 1)
+        sock.sendto(packet, ("255.255.255.255", 9))
+
+
 class XiaomiTVNinoCoordinator:
     def __init__(self, hass: HomeAssistant, entry: ConfigEntry) -> None:
         self.hass = hass
@@ -43,6 +56,7 @@ class XiaomiTVNinoCoordinator:
         opts = {**entry.data, **entry.options}
         self.host: str = opts[CONF_HOST]
         self.name: str = opts.get(CONF_NAME, DEFAULT_NAME)
+        self.mac: str = (opts.get(CONF_MAC) or "").strip()
         self.wake_entity: str | None = opts.get(CONF_WAKE_ENTITY)
         self.power_cycle_wake: bool = opts.get(CONF_POWER_CYCLE_WAKE, True)
         self.power_sensor: str | None = opts.get(CONF_POWER_SENSOR)
@@ -253,8 +267,17 @@ class XiaomiTVNinoCoordinator:
                 await self.async_send_key("POWER")
             return
 
+        if self.mac:
+            try:
+                await self.hass.async_add_executor_job(_send_magic_packet, self.mac)
+                self._last_wake_ts = time.monotonic()
+                self._notify_listeners()
+                return
+            except Exception:
+                _LOGGER.debug("WoL packet failed for %s", self.mac, exc_info=True)
+
         if not self.wake_entity:
-            _LOGGER.warning("TV %s is in deep sleep and no wake_entity is configured", self.host)
+            _LOGGER.warning("TV %s is in deep sleep and no MAC or wake_entity is configured", self.host)
             return
 
         now = time.monotonic()
@@ -262,6 +285,7 @@ class XiaomiTVNinoCoordinator:
             _LOGGER.debug("Wake cooldown active for %s, skipping duplicate trigger", self.host)
             return
         self._last_wake_ts = now
+        self._notify_listeners()
 
         domain = self.wake_entity.split(".", 1)[0]
         if domain == "switch":
