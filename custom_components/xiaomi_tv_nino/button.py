@@ -8,7 +8,6 @@ from homeassistant.helpers.entity_platform import AddEntitiesCallback
 from .const import APP_BUTTONS, DOMAIN, REMOTE_KEYS
 from .coordinator import XiaomiTVNinoCoordinator
 
-
 async def async_setup_entry(
     hass: HomeAssistant,
     entry: ConfigEntry,
@@ -25,12 +24,12 @@ async def async_setup_entry(
 
     async_add_entities(entities)
 
-
 class _BaseXiaomiButton(ButtonEntity):
     _attr_has_entity_name = True
 
     def __init__(self, coordinator: XiaomiTVNinoCoordinator, key_id: str, name: str, icon: str) -> None:
         self._coordinator = coordinator
+        self._key_id = key_id
         self._attr_unique_id = f"{coordinator.host}_{key_id}"
         self._attr_name = name
         self._attr_icon = icon
@@ -45,8 +44,9 @@ class _BaseXiaomiButton(ButtonEntity):
 
     @property
     def available(self) -> bool:
+        if self._key_id == "power_on":
+            return True
         return self._coordinator.is_connected
-
 
 class XiaomiTVNinoKeyButton(_BaseXiaomiButton):
     def __init__(
@@ -61,8 +61,10 @@ class XiaomiTVNinoKeyButton(_BaseXiaomiButton):
         self._key_code = key_code
 
     async def async_press(self) -> None:
-        await self._coordinator.async_send_key(self._key_code)
-
+        if self._key_code == "POWER_ON":
+            await self._coordinator.async_turn_on()
+        else:
+            await self._coordinator.async_send_key(self._key_code)
 
 class XiaomiTVNinoAppButton(_BaseXiaomiButton):
     def __init__(
