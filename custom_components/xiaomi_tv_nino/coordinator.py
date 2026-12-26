@@ -113,8 +113,7 @@ class XiaomiTVNinoCoordinator:
             return "Connected"
         if self.is_connected and not self.is_tv_on:
             return "Standby"
-        watts = self.power_watts
-        if watts is not None and watts >= POWER_ON_THRESHOLD_WATTS:
+        if self._last_wake_ts > 0 and (time.monotonic() - self._last_wake_ts) < 45:
             return "Booting"
         return "Deep Sleep"
 
@@ -122,9 +121,6 @@ class XiaomiTVNinoCoordinator:
     def effective_is_on(self) -> bool:
         if self.is_connected:
             return self.is_tv_on
-        watts = self.power_watts
-        if watts is not None:
-            return watts >= POWER_ON_THRESHOLD_WATTS
         return False
 
     @callback
@@ -145,149 +141,3 @@ class XiaomiTVNinoCoordinator:
 
     def _touch_last_seen(self) -> None:
         self.last_seen = datetime.now(timezone.utc)
-    @callback
-    def _on_is_on_updated(self, is_on: bool) -> None:
-        self.is_tv_on = is_on
-        self._touch_last_seen()
-        self._notify_listeners()
-
-    @callback
-    def _on_current_app_updated(self, current_app: str) -> None:
-        self.current_app = current_app
-        self._touch_last_seen()
-        self._notify_listeners()
-
-    @callback
-    def _on_volume_info_updated(self, volume_info: dict[str, Any]) -> None:
-        self.volume_level = volume_info.get("level")
-        self.volume_max = volume_info.get("max", 0)
-        self.is_muted = bool(volume_info.get("muted", False))
-        self._touch_last_seen()
-        self._notify_listeners()
-
-    @callback
-    def _on_is_available_updated(self, is_available: bool) -> None:
-        self.is_connected = is_available
-        if is_available:
-            self._touch_last_seen()
-        else:
-            self.is_tv_on = False
-        self._notify_listeners()
-
-    async def async_setup(self) -> None:
-        self._remote.add_is_on_updated_callback(self._on_is_on_updated)
-        self._remote.add_current_app_updated_callback(self._on_current_app_updated)
-        self._remote.add_volume_info_updated_callback(self._on_volume_info_updated)
-        self._remote.add_is_available_updated_callback(self._on_is_available_updated)
-
-        self._connect_task = self.hass.async_create_background_task(
-            self._async_initial_connect(),
-            f"{DOMAIN}_{self.host}_connect",
-        )
-
-    async def _async_initial_connect(self) -> None:
-        try:
-            await self._remote.async_generate_cert_if_missing()
-            await self._remote.async_connect()
-            self.is_connected = True
-            self.is_tv_on = bool(self._remote.is_on)
-            self.current_app = self._remote.current_app
-            vol = self._remote.volume_info or {}
-            self.volume_level = vol.get("level")
-            self.volume_max = vol.get("max", 0)
-            self.is_muted = bool(vol.get("muted", False))
-            self._touch_last_seen()
-        except CannotConnect:
-            _LOGGER.debug("TV %s is currently asleep/unreachable on startup", self.host)
-            self.is_connected = False
-            self.is_tv_on = False
-        except Exception:
-            self.connection_errors += 1
-            _LOGGER.debug("Initial connection check error for %s", self.host, exc_info=True)
-        finally:
-            self._notify_listeners()
-            self._remote.keep_reconnecting()
-
-    async def async_shutdown(self) -> None:
-        if self._connect_task and not self._connect_task.done():
-            self._connect_task.cancel()
-        self._remote.disconnect()
-
-    async def async_send_key(self, key_code: str) -> None:
-        if not self.is_connected:
-            _LOGGER.debug("Ignored key %s: TV %s is in deep sleep", key_code, self.host)
-            return
-        try:
-            if key_code == "LONG_HOME":
-                self._remote.send_key_command("HOME", "START_LONG")
-                await asyncio.sleep(0.6)
-                self._remote.send_key_command("HOME", "END_LONG")
-            else:
-                self._remote.send_key_command(key_code)
-            self._touch_last_seen()
-        except ConnectionClosed:
-            self.is_connected = False
-            self.is_tv_on = False
-            self._notify_listeners()
-        except Exception:
-            self.connection_errors += 1
-            self._notify_listeners()
-
-    async def async_launch_app(self, app_link: str) -> None:
-        if not self.is_connected or not app_link:
-            return
-        try:
-            self._remote.send_launch_app_command(app_link)
-            self._touch_last_seen()
-        except ConnectionClosed:
-            self.is_connected = False
-            self.is_tv_on = False
-            self._notify_listeners()
-        except Exception:
-            self.connection_errors += 1
-            self._notify_listeners()
-
-    async def async_turn_off(self) -> None:
-        if self.is_connected and self.is_tv_on:
-            await self.async_send_key("POWER")
-
-    async def async_turn_on(self) -> None:
-        if self.is_connected:
-            if not self.is_tv_on:
-                await self.async_send_key("POWER")
-            return
-
-        if not self.wake_entity:
-            _LOGGER.warning("TV %s is in deep sleep and no wake_entity is configured", self.host)
-            return
-
-        now = time.monotonic()
-        if now - self._last_wake_ts < WAKE_COOLDOWN_SECONDS:
-            _LOGGER.debug("Wake cooldown active for %s, skipping duplicate trigger", self.host)
-            return
-        self._last_wake_ts = now
-
-        domain = self.wake_entity.split(".", 1)[0]
-        if domain == "switch":
-            state = self.hass.states.get(self.wake_entity)
-            is_plug_on = state is not None and state.state == STATE_ON
-            if is_plug_on and self.power_cycle_wake:
-                await self.hass.services.async_call(
-                    "switch", "turn_off", {ATTR_ENTITY_ID: self.wake_entity}, blocking=True
-                )
-                await asyncio.sleep(POWER_CYCLE_DELAY)
-            await self.hass.services.async_call(
-                "switch", "turn_on", {ATTR_ENTITY_ID: self.wake_entity}, blocking=True
-            )
-        elif domain == "button":
-            await self.hass.services.async_call(
-                "button", "press", {ATTR_ENTITY_ID: self.wake_entity}, blocking=True
-            )
-        elif domain == "script":
-            await self.hass.services.async_call(
-                "script", "turn_on", {ATTR_ENTITY_ID: self.wake_entity}, blocking=True
-            )
-        else:
-            await self.hass.services.async_call(
-                domain, "turn_on", {ATTR_ENTITY_ID: self.wake_entity}, blocking=True
-            )
