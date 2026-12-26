@@ -11,7 +11,7 @@ CONF_IPTV_URL = "iptv_url"
 DEFAULT_NAME = "Xiaomi TV 4S"
 DEFAULT_PORT_REMOTE = 6466
 DEFAULT_PORT_PAIRING = 6467
-DEFAULT_IPTV_URL = "intent:#Intent;package=studio.scillarium.ottnavigator;end"
+DEFAULT_IPTV_URL = "https://youtube.com"
 
 SCAN_INTERVAL_SLEEP = 25
 POWER_CYCLE_DELAY = 4
@@ -22,34 +22,26 @@ CERT_FILE = "xiaomi_tv_nino_cert.pem"
 KEY_FILE = "xiaomi_tv_nino_key.pem"
 
 REMOTE_KEYS: dict[str, tuple[str, str, str]] = {
-    "power_off": ("Power Off", "POWER", "mdi:power"),
-    "up": ("Up", "DPAD_UP", "mdi:chevron-up"),
-    "down": ("Down", "DPAD_DOWN", "mdi:chevron-down"),
-    "left": ("Left", "DPAD_LEFT", "mdi:chevron-left"),
-    "right": ("Right", "DPAD_RIGHT", "mdi:chevron-right"),
-    "select": ("Select (OK)", "DPAD_CENTER", "mdi:check-circle-outline"),
-    "back": ("Back", "BACK", "mdi:arrow-left"),
-    "home": ("Home", "HOME", "mdi:home"),
-    "apps": ("Apps", "LONG_HOME", "mdi:apps"),
-    "volume_up": ("Volume Up", "VOLUME_UP", "mdi:volume-plus"),
-    "volume_down": ("Volume Down", "VOLUME_DOWN", "mdi:volume-minus"),
-    "mute": ("Mute", "VOLUME_MUTE", "mdi:volume-off"),
-    "channel_up": ("Channel Up", "CHANNEL_UP", "mdi:chevron-up-box"),
-    "channel_down": ("Channel Down", "CHANNEL_DOWN", "mdi:chevron-down-box"),
-    "play_pause": ("Play / Pause", "MEDIA_PLAY_PAUSE", "mdi:play-pause"),
-    "stop": ("Stop", "MEDIA_STOP", "mdi:stop"),
+    "up": ("◈ ▲ Up", "DPAD_UP", "mdi:chevron-up"),
+    "right": ("◈ ▶ Right", "DPAD_RIGHT", "mdi:chevron-right"),
+    "down": ("◈ ▼ Down", "DPAD_DOWN", "mdi:chevron-down"),
+    "left": ("◈ ◀ Left", "DPAD_LEFT", "mdi:chevron-left"),
+    "select": ("◈ ⏺ Select (OK)", "DPAD_CENTER", "mdi:check-circle-outline"),
+    "back": ("◈ ↩ Back", "BACK", "mdi:arrow-left"),
+    "home": ("◈ ⌂ Home", "HOME", "mdi:home"),
+    "apps": ("◈ ⊞ Apps", "LONG_HOME", "mdi:apps"),
+    "channel_up": ("◉ ⏫ Channel Up", "CHANNEL_UP", "mdi:chevron-up-box"),
+    "channel_down": ("◉ ⏬ Channel Down", "CHANNEL_DOWN", "mdi:chevron-down-box"),
+    "mute": ("◉ 🔇 Mute", "VOLUME_MUTE", "mdi:volume-off"),
+    "volume_down": ("◉ 🔉 Volume Down", "VOLUME_DOWN", "mdi:volume-minus"),
+    "volume_up": ("◉ 🔊 Volume Up", "VOLUME_UP", "mdi:volume-plus"),
+    "play_pause": ("◰ ⏯ Play / Pause", "MEDIA_PLAY_PAUSE", "mdi:play-pause"),
+    "stop": ("◰ ⏹ Stop", "MEDIA_STOP", "mdi:stop"),
+    "power_off": ("◲ ⏻ Power Off", "POWER", "mdi:power"),
 }
 
 APP_BUTTONS: dict[str, tuple[str, str, str]] = {
-    "hdmi_cec": ("HDMI-CEC", "intent:#Intent;package=com.mediatek.wwtv.tvcenter;end", "mdi:hdmi-port"),
-    "settings": ("Settings", "intent:#Intent;action=android.settings.SETTINGS;end", "mdi:cog"),
-    "launch_ott": ("OTT Navigator", "intent:#Intent;package=studio.scillarium.ottnavigator;end", "mdi:television-classic"),
-    "launch_smarttube": ("SmartTube", "https://youtube.com", "mdi:youtube"),
-    "launch_vradio": ("VRadio", "intent:#Intent;package=com.ilv.vradio;end", "mdi:radio"),
-    "launch_xiaomi_home": ("Xiaomi Home", "intent:#Intent;package=com.xiaomi.smarthome.tv.global4;end", "mdi:home-automation"),
-    "launch_tv_manager": ("TV Manager", "intent:#Intent;package=com.xiaomi.mitv.tvmanager;end", "mdi:shield-check"),
-    "launch_solid_explorer": ("Solid Explorer", "intent:#Intent;package=pl.solidexplorer2;end", "mdi:folder-open"),
-    "launch_kodi": ("Kodi", "intent:#Intent;package=org.xbmc.kodi;end", "mdi:kodi"),
+    "launch_smarttube": ("◳ ▶ SmartTube", "https://youtube.com", "mdi:youtube"),
 }
 
 KNOWN_APPS: dict[str, str] = {
