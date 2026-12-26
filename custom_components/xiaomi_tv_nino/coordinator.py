@@ -26,14 +26,13 @@ from .const import (
     DEFAULT_NAME,
     DOMAIN,
     KEY_FILE,
-    KNOWN_APPS,
     POWER_CYCLE_DELAY,
     POWER_ON_THRESHOLD_WATTS,
     WAKE_COOLDOWN_SECONDS,
+    format_app_name,
 )
 
 _LOGGER = logging.getLogger(__name__)
-
 
 class XiaomiTVNinoCoordinator:
     def __init__(self, hass: HomeAssistant, entry: ConfigEntry) -> None:
@@ -75,9 +74,11 @@ class XiaomiTVNinoCoordinator:
         return DeviceInfo(
             identifiers={(DOMAIN, self.host)},
             name=self.name,
-            manufacturer=dev.get("manufacturer", "Xiaomi"),
+            manufacturer="TN9",
             model=dev.get("model", "MiTV-MSSP1 (L55M5-5ARU)"),
             sw_version=dev.get("sw_version"),
+            hw_version="Ethernet / Wi-Fi TCP :6466 + :6467",
+            configuration_url="https://github.com",
         )
 
     @property
@@ -92,9 +93,7 @@ class XiaomiTVNinoCoordinator:
 
     @property
     def friendly_app_name(self) -> str | None:
-        if not self.current_app:
-            return None
-        return KNOWN_APPS.get(self.current_app, self.current_app)
+        return format_app_name(self.current_app)
 
     @property
     def power_watts(self) -> float | None:
@@ -219,7 +218,12 @@ class XiaomiTVNinoCoordinator:
             _LOGGER.debug("Ignored key %s: TV %s is in deep sleep", key_code, self.host)
             return
         try:
-            self._remote.send_key_command(key_code)
+            if key_code == "LONG_HOME":
+                self._remote.send_key_command("HOME", "START_LONG")
+                await asyncio.sleep(0.6)
+                self._remote.send_key_command("HOME", "END_LONG")
+            else:
+                self._remote.send_key_command(key_code)
             self._touch_last_seen()
         except ConnectionClosed:
             self.is_connected = False
