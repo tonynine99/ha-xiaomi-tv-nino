@@ -11,7 +11,7 @@ CONF_IPTV_URL = "iptv_url"
 DEFAULT_NAME = "Xiaomi TV 4S"
 DEFAULT_PORT_REMOTE = 6466
 DEFAULT_PORT_PAIRING = 6467
-DEFAULT_IPTV_URL = "market://launch?id=studio.scillarium.ottnavigator"
+DEFAULT_IPTV_URL = "intent:#Intent;package=studio.scillarium.ottnavigator;end"
 
 SCAN_INTERVAL_SLEEP = 25
 POWER_CYCLE_DELAY = 4
@@ -23,7 +23,6 @@ KEY_FILE = "xiaomi_tv_nino_key.pem"
 
 REMOTE_KEYS: dict[str, tuple[str, str, str]] = {
     "power_off": ("Power Off", "POWER", "mdi:power"),
-    "google_assistant": ("Google Assistant", "ASSIST", "mdi:google-assistant"),
     "up": ("Up", "DPAD_UP", "mdi:chevron-up"),
     "down": ("Down", "DPAD_DOWN", "mdi:chevron-down"),
     "left": ("Left", "DPAD_LEFT", "mdi:chevron-left"),
@@ -31,10 +30,7 @@ REMOTE_KEYS: dict[str, tuple[str, str, str]] = {
     "select": ("Select (OK)", "DPAD_CENTER", "mdi:check-circle-outline"),
     "back": ("Back", "BACK", "mdi:arrow-left"),
     "home": ("Home", "HOME", "mdi:home"),
-    "menu": ("Menu", "LONG_HOME", "mdi:menu"),
-    "hdmi_1": ("HDMI 1", "TV_INPUT_HDMI_1", "mdi:video-input-hdmi"),
-    "hdmi_2": ("HDMI 2", "TV_INPUT_HDMI_2", "mdi:video-input-hdmi"),
-    "hdmi_3": ("HDMI 3", "TV_INPUT_HDMI_3", "mdi:video-input-hdmi"),
+    "apps": ("Apps", "LONG_HOME", "mdi:apps"),
     "volume_up": ("Volume Up", "VOLUME_UP", "mdi:volume-plus"),
     "volume_down": ("Volume Down", "VOLUME_DOWN", "mdi:volume-minus"),
     "mute": ("Mute", "VOLUME_MUTE", "mdi:volume-off"),
@@ -45,15 +41,15 @@ REMOTE_KEYS: dict[str, tuple[str, str, str]] = {
 }
 
 APP_BUTTONS: dict[str, tuple[str, str, str]] = {
-    "hdmi_cec": ("HDMI-CEC", "market://launch?id=com.mediatek.wwtv.tvcenter", "mdi:hdmi-port"),
-    "settings": ("Settings", "market://launch?id=com.android.tv.settings", "mdi:cog"),
-    "launch_ott": ("OTT Navigator", "market://launch?id=studio.scillarium.ottnavigator", "mdi:television-classic"),
-    "launch_smarttube": ("SmartTube", "market://launch?id=org.smarttube.stable", "mdi:youtube"),
-    "launch_vradio": ("VRadio", "market://launch?id=com.ilv.vradio", "mdi:radio"),
-    "launch_xiaomi_home": ("Xiaomi Home", "market://launch?id=com.xiaomi.smarthome.tv.global4", "mdi:home-automation"),
-    "launch_tv_manager": ("TV Manager", "market://launch?id=com.xiaomi.mitv.tvmanager", "mdi:shield-check"),
-    "launch_solid_explorer": ("Solid Explorer", "market://launch?id=pl.solidexplorer2", "mdi:folder-open"),
-    "launch_kodi": ("Kodi", "market://launch?id=org.xbmc.kodi", "mdi:kodi"),
+    "hdmi_cec": ("HDMI-CEC", "intent:#Intent;package=com.mediatek.wwtv.tvcenter;end", "mdi:hdmi-port"),
+    "settings": ("Settings", "intent:#Intent;action=android.settings.SETTINGS;end", "mdi:cog"),
+    "launch_ott": ("OTT Navigator", "intent:#Intent;package=studio.scillarium.ottnavigator;end", "mdi:television-classic"),
+    "launch_smarttube": ("SmartTube", "https://youtube.com", "mdi:youtube"),
+    "launch_vradio": ("VRadio", "intent:#Intent;package=com.ilv.vradio;end", "mdi:radio"),
+    "launch_xiaomi_home": ("Xiaomi Home", "intent:#Intent;package=com.xiaomi.smarthome.tv.global4;end", "mdi:home-automation"),
+    "launch_tv_manager": ("TV Manager", "intent:#Intent;package=com.xiaomi.mitv.tvmanager;end", "mdi:shield-check"),
+    "launch_solid_explorer": ("Solid Explorer", "intent:#Intent;package=pl.solidexplorer2;end", "mdi:folder-open"),
+    "launch_kodi": ("Kodi", "intent:#Intent;package=org.xbmc.kodi;end", "mdi:kodi"),
 }
 
 KNOWN_APPS: dict[str, str] = {
