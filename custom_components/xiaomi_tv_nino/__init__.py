@@ -33,9 +33,16 @@ OBSOLETE_KEY_IDS = {
     "hdmi_1",
     "hdmi_2",
     "hdmi_3",
+    "hdmi_cec",
+    "settings",
     "menu",
+    "launch_ott",
+    "launch_vradio",
+    "launch_xiaomi_home",
+    "launch_tv_manager",
+    "launch_solid_explorer",
+    "launch_kodi",
 }
-
 
 def _cleanup_obsolete_entities(hass: HomeAssistant, entry: ConfigEntry) -> None:
     host = entry.data.get(CONF_HOST)
@@ -46,7 +53,6 @@ def _cleanup_obsolete_entities(hass: HomeAssistant, entry: ConfigEntry) -> None:
     for entity_entry in er.async_entries_for_config_entry(ent_reg, entry.entry_id):
         if entity_entry.unique_id in obsolete_unique_ids:
             ent_reg.async_remove(entity_entry.entity_id)
-
 
 async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     _cleanup_obsolete_entities(hass, entry)
@@ -60,10 +66,8 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     entry.async_on_unload(entry.add_update_listener(_async_update_listener))
     return True
 
-
 async def _async_update_listener(hass: HomeAssistant, entry: ConfigEntry) -> None:
     await hass.config_entries.async_reload(entry.entry_id)
-
 
 async def async_unload_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     unload_ok = await hass.config_entries.async_unload_platforms(entry, PLATFORMS)
