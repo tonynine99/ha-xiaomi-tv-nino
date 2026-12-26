@@ -41,7 +41,6 @@ REMOTE_KEYS: dict[str, tuple[str, str, str]] = {
 
 APP_BUTTONS: dict[str, tuple[str, str, str]] = {
     "launch_smarttube": ("◳ ▶ SmartTube", "https://youtube.com", "mdi:youtube"),
-    "launch_hdmi_cec": ("◳ ⊞ HDMI 2 (ARC)", "market://launch?id=com.mediatek.wwtv.tvcenter", "mdi:hdmi-port"),
 }
 
 KNOWN_APPS: dict[str, str] = {
