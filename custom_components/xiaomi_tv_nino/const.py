@@ -3,6 +3,7 @@ from __future__ import annotations
 DOMAIN = "xiaomi_tv_nino"
 CONF_HOST = "host"
 CONF_NAME = "name"
+CONF_MAC = "mac"
 CONF_WAKE_ENTITY = "wake_entity"
 CONF_POWER_CYCLE_WAKE = "power_cycle_wake"
 CONF_POWER_SENSOR = "power_sensor"
