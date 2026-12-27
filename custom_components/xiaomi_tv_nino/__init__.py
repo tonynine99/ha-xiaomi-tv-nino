@@ -7,7 +7,7 @@ from homeassistant.const import Platform
 from homeassistant.core import HomeAssistant, ServiceCall
 from homeassistant.helpers import config_validation as cv, entity_registry as er
 
-from .const import APP_BUTTONS, DOMAIN, REMOTE_KEYS
+from .const import APP_BUTTONS, DOMAIN, REMOTE_KEYS, SLOT_APP_BUTTONS
 from .coordinator import XiaomiTVNinoCoordinator
 
 PLATFORMS: list[Platform] = [
@@ -31,7 +31,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     await coordinator.async_setup()
 
     hass.data.setdefault(DOMAIN, {})[entry.entry_id] = coordinator
-    await _cleanup_stale_entities(hass, entry, coordinator.host)
+    await _cleanup_stale_entities(hass, entry, coordinator)
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
 
     if not hass.services.has_service(DOMAIN, SERVICE_SEND_RAW):
@@ -59,8 +59,9 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     return True
 
 async def _cleanup_stale_entities(
-    hass: HomeAssistant, entry: ConfigEntry, host: str
+    hass: HomeAssistant, entry: ConfigEntry, coordinator: XiaomiTVNinoCoordinator
 ) -> None:
+    host = coordinator.host
     ent_reg = er.async_get(hass)
     valid_unique_ids: set[str] = {
         f"{host}_media_player",
@@ -81,6 +82,9 @@ async def _cleanup_stale_entities(
         valid_unique_ids.add(f"{host}_btn_{key}")
     for key in APP_BUTTONS:
         valid_unique_ids.add(f"{host}_btn_{key}")
+    for key, (_name, slot_conf_key, _pkg, _icon, _default_slot) in SLOT_APP_BUTTONS.items():
+        if coordinator.get_app_slot(slot_conf_key) > 0:
+            valid_unique_ids.add(f"{host}_btn_{key}")
 
     for entity_entry in er.async_entries_for_config_entry(ent_reg, entry.entry_id):
         if entity_entry.unique_id not in valid_unique_ids:
@@ -97,3 +101,4 @@ async def async_unload_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
 
 async def _async_update_listener(hass: HomeAssistant, entry: ConfigEntry) -> None:
     await hass.config_entries.async_reload(entry.entry_id)
+
