@@ -14,6 +14,7 @@ CONF_SLOT_XIAOMI_HOME = "slot_xiaomi_home"
 CONF_SLOT_TV_MANAGER = "slot_tv_manager"
 CONF_SLOT_SOLID_EXPLORER = "slot_solid_explorer"
 CONF_SLOT_KODI = "slot_kodi"
+CONF_SETTINGS_STEPS = "settings_steps"
 
 DEFAULT_NAME = "Xiaomi TV 4S"
 DEFAULT_PORT_REMOTE = 6466
@@ -44,6 +45,7 @@ REMOTE_KEYS: dict[str, tuple[str, str, str]] = {
     "stop": ("◰ ■ Stop", "MEDIA_STOP", "mdi:stop"),
     "power_on": ("◲ ⏻ Power On", "POWER_ON", "mdi:power-plug"),
     "power_off": ("◲ ⏻ Power Off", "POWER", "mdi:power"),
+    "reboot_tv": ("◲ ↻ Reboot TV", "REBOOT_TV", "mdi:restart"),
 }
 
 APP_BUTTONS: dict[str, tuple[str, str, str]] = {
@@ -125,6 +127,7 @@ APP_ICONS: dict[str, str] = {
     "org.xbmc.kodi": "kodi.png",
     "com.mediatek.wwtv.tvcenter": "hdmi.png",
     "com.mediatek.tvinput": "hdmi.png",
+    "com.android.tv.settings": "settings.png",
 }
 
 KNOWN_APPS: dict[str, str] = {
