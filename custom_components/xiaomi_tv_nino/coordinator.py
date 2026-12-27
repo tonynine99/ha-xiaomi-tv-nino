@@ -367,15 +367,31 @@ class XiaomiTVNinoCoordinator:
             self.connection_errors += 1
             self._notify_listeners()
 
+    async def async_send_raw(
+        self,
+        key_code: str | None = None,
+        app_link: str | None = None,
+        macro_input_ok: bool = False,
+    ) -> None:
+        if macro_input_ok:
+            await self.async_send_key("TV_INPUT")
+            await asyncio.sleep(0.5)
+            await self.async_send_key("DPAD_CENTER")
+        if key_code:
+            await self.async_send_key(key_code.strip())
+        if app_link:
+            await self.async_launch_app(app_link.strip())
+
     async def async_turn_off(self) -> None:
         if self.is_connected and self.is_tv_on:
             await self.async_send_key("POWER")
 
     async def async_turn_on(self) -> None:
-        if self.is_connected:
-            if not self.is_tv_on:
-                await self.async_send_key("POWER")
+        if self.is_connected and self.is_tv_on:
             return
+
+        if self.is_connected and not self.is_tv_on:
+            await self.async_send_key("WAKEUP")
 
         if self.mac:
             try:
@@ -385,6 +401,10 @@ class XiaomiTVNinoCoordinator:
                 return
             except Exception:
                 _LOGGER.debug("WoL packet failed for %s", self.mac, exc_info=True)
+
+        if self.is_connected and not self.is_tv_on:
+            await self.async_send_key("POWER")
+            return
 
         if not self.wake_entity:
             _LOGGER.warning("TV %s is in deep sleep and no MAC or wake_entity is configured", self.host)
