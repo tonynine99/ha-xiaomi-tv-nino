@@ -41,6 +41,22 @@ REMOTE_KEYS: dict[str, tuple[str, str, str]] = {
 
 APP_BUTTONS: dict[str, tuple[str, str, str]] = {
     "launch_smarttube": ("◳ ▶ SmartTube", "https://youtube.com", "mdi:youtube"),
+    "launch_live_tv": ("◳ 📺 Live TV", "content://android.media.tv/channel/1", "mdi:television-classic"),
+    "launch_hdmi_1": (
+        "◳ ⊞ HDMI 1",
+        "content://android.media.tv/passthrough/com.mediatek.tvinput%2F.hdmi.HDMIInputService%2FHW2",
+        "mdi:hdmi-port",
+    ),
+    "launch_hdmi_2": (
+        "◳ ⊞ HDMI 2 (ARC)",
+        "content://android.media.tv/passthrough/com.mediatek.tvinput%2F.hdmi.HDMIInputService%2FHW3",
+        "mdi:hdmi-port",
+    ),
+    "launch_hdmi_3": (
+        "◳ ⊞ HDMI 3",
+        "content://android.media.tv/passthrough/com.mediatek.tvinput%2F.hdmi.HDMIInputService%2FHW4",
+        "mdi:hdmi-port",
+    ),
 }
 
 KNOWN_APPS: dict[str, str] = {
@@ -54,7 +70,8 @@ KNOWN_APPS: dict[str, str] = {
     "com.xiaomi.mitv.tvmanager": "TV Manager",
     "pl.solidexplorer2": "Solid Explorer",
     "org.xbmc.kodi": "Kodi",
-    "com.mediatek.wwtv.tvcenter": "HDMI-CEC",
+    "com.mediatek.wwtv.tvcenter": "Live TV / HDMI",
+    "com.mediatek.tvinput": "HDMI Input",
     "com.google.android.youtube.tv": "YouTube",
     "com.google.android.tvlauncher": "Home Screen",
     "com.xiaomi.mitv.tvhome": "Xiaomi PatchWall",
