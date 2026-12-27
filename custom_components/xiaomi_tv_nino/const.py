@@ -31,7 +31,7 @@ REMOTE_KEYS: dict[str, tuple[str, str, str]] = {
     "right": ("◈ ▶ Right", "DPAD_RIGHT", "mdi:chevron-right"),
     "down": ("◈ ▼ Down", "DPAD_DOWN", "mdi:chevron-down"),
     "left": ("◈ ◀ Left", "DPAD_LEFT", "mdi:chevron-left"),
-    "select": ("◈ ⏺ Select (OK)", "DPAD_CENTER", "mdi:check-circle-outline"),
+    "select": ("◈ ● Select (OK)", "DPAD_CENTER", "mdi:check-circle-outline"),
     "back": ("◈ ↩ Back", "BACK", "mdi:arrow-left"),
     "home": ("◈ ⌂ Home", "HOME", "mdi:home"),
     "apps": ("◈ ⊞ Apps", "LONG_HOME", "mdi:apps"),
@@ -40,27 +40,27 @@ REMOTE_KEYS: dict[str, tuple[str, str, str]] = {
     "mute": ("◉ ✕ Mute", "VOLUME_MUTE", "mdi:volume-off"),
     "volume_down": ("◉ − Volume Down", "VOLUME_DOWN", "mdi:volume-minus"),
     "volume_up": ("◉ + Volume Up", "VOLUME_UP", "mdi:volume-plus"),
-    "play_pause": ("◰ ⏯ Play / Pause", "MEDIA_PLAY_PAUSE", "mdi:play-pause"),
-    "stop": ("◰ ⏹ Stop", "MEDIA_STOP", "mdi:stop"),
+    "play_pause": ("◰ ▸‖ Play / Pause", "MEDIA_PLAY_PAUSE", "mdi:play-pause"),
+    "stop": ("◰ ■ Stop", "MEDIA_STOP", "mdi:stop"),
     "power_on": ("◲ ⏻ Power On", "POWER_ON", "mdi:power-plug"),
     "power_off": ("◲ ⏻ Power Off", "POWER", "mdi:power"),
 }
 
 APP_BUTTONS: dict[str, tuple[str, str, str]] = {
-    "launch_smarttube": ("◳ ▶ SmartTube", "https://youtube.com", "mdi:youtube"),
-    "launch_live_tv": ("◳ ▸ Live TV", "content://android.media.tv/channel/1", "mdi:television-classic"),
+    "launch_smarttube": ("◳ ▸ SmartTube", "https://youtube.com", "mdi:youtube"),
+    "launch_live_tv": ("◫ ▸ Live TV", "content://android.media.tv/channel/1", "mdi:television-classic"),
     "launch_hdmi_1": (
-        "◳ ▸ HDMI 1",
+        "◫ ▸ HDMI 1",
         "content://android.media.tv/passthrough/com.mediatek.tvinput%2F.hdmi.HDMIInputService%2FHW2",
         "mdi:hdmi-port",
     ),
     "launch_hdmi_2": (
-        "◳ ▸ HDMI 2 (ARC)",
+        "◫ ▸ HDMI 2 (ARC)",
         "content://android.media.tv/passthrough/com.mediatek.tvinput%2F.hdmi.HDMIInputService%2FHW3",
         "mdi:hdmi-port",
     ),
     "launch_hdmi_3": (
-        "◳ ▸ HDMI 3",
+        "◫ ▸ HDMI 3",
         "content://android.media.tv/passthrough/com.mediatek.tvinput%2F.hdmi.HDMIInputService%2FHW4",
         "mdi:hdmi-port",
     ),
@@ -109,6 +109,22 @@ SLOT_APP_BUTTONS: dict[str, tuple[str, str, str, str, int]] = {
         "mdi:kodi",
         7,
     ),
+}
+
+APP_ICONS: dict[str, str] = {
+    "studio.scillarium.ottnavigator": "ottnavigator.png",
+    "org.smarttube.stable": "smarttube.png",
+    "com.liskovsoft.smarttubetv.beta": "smarttube.png",
+    "com.liskovsoft.smarttubetv.stable": "smarttube.png",
+    "com.google.android.youtube.tv": "smarttube.png",
+    "com.ilv.vradio": "vradio.png",
+    "com.xiaomi.smarthome.tv.global4": "xiaomihome.png",
+    "com.xiaomi.smarthome": "xiaomihome.png",
+    "com.xiaomi.mitv.tvmanager": "tvmanager.png",
+    "pl.solidexplorer2": "solidexplorer.png",
+    "org.xbmc.kodi": "kodi.png",
+    "com.mediatek.wwtv.tvcenter": "hdmi.png",
+    "com.mediatek.tvinput": "hdmi.png",
 }
 
 KNOWN_APPS: dict[str, str] = {
