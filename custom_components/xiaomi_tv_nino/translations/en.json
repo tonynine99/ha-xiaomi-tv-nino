@@ -2,28 +2,35 @@
   "config": {
     "step": {
       "user": {
-        "title": "Connect Xiaomi TV 4S (ARU / NINO)",
-        "description": "Enter the TV IP address and optionally select your Mi Home smart plug.",
+        "title": "Connect Xiaomi TV 4S",
+        "description": "Enter your TV's local IP address (and optional MAC for Wake-on-LAN). Below, set each app's Home Screen slot position (Slot 1–8 from left to right) or choose Disabled (Hidden).",
         "data": {
-          "name": "Device Name",
           "host": "TV IP Address",
-          "wake_entity": "Smart Plug / Wake Switch (Optional)",
-          "power_cycle_wake": "Power-cycle plug if already ON (for Deep Sleep)",
+          "name": "Device Name",
+          "mac": "TV MAC Address for Wake-on-LAN (Optional)",
+          "wake_entity": "Smart Plug Switch (Fallback Wake & Power Monitoring)",
+          "power_cycle_wake": "Power-cycle smart plug if WoL is unavailable (for Deep Sleep)",
           "power_sensor": "Smart Plug Power Sensor in Watts (Optional)",
-          "iptv_url": "IPTV / OTT Navigator Launch URL"
+          "slot_ott": "Launcher Slot — OTT Navigator",
+          "slot_vradio": "Launcher Slot — VRadio",
+          "slot_xiaomi_home": "Launcher Slot — Xiaomi Home",
+          "slot_tv_manager": "Launcher Slot — TV Manager",
+          "slot_solid_explorer": "Launcher Slot — Solid Explorer",
+          "slot_kodi": "Launcher Slot — Kodi",
+          "settings_steps": "Settings ⚙️ — Top-Bar Steps Right from Home (Default: 4)"
         }
       },
       "pair": {
-        "title": "Pair with Xiaomi TV",
-        "description": "Enter the 6-digit PIN code shown on your TV screen.",
+        "title": "Enter Pairing PIN",
+        "description": "Enter the 6-character code currently displayed on your TV screen.",
         "data": {
-          "pin": "PIN Code"
+          "pin": "Pairing PIN"
         }
       }
     },
     "error": {
-      "cannot_connect": "Cannot reach TV. Make sure TV is ON and on the same network.",
-      "invalid_pin": "Invalid PIN code. Please try again.",
+      "cannot_connect": "Cannot connect to TV. Ensure TV is powered on and on the same network.",
+      "invalid_auth": "Invalid PIN code. Please try again.",
       "unknown": "Unexpected error occurred."
     },
     "abort": {
@@ -33,12 +40,22 @@
   "options": {
     "step": {
       "init": {
-        "title": "Xiaomi TV 4S Settings",
+        "title": "Configure Xiaomi TV 4S",
+        "description": "Network, Wake-on-LAN & Power Monitoring. App Launcher Slots: select each app's position (Slot 1–8) on your TV Home Screen from left to right, or choose Disabled (Hidden).",
         "data": {
-          "wake_entity": "Smart Plug / Wake Switch (Optional)",
-          "power_cycle_wake": "Power-cycle plug if already ON (for Deep Sleep)",
+          "host": "TV IP Address",
+          "name": "Device Name",
+          "mac": "TV MAC Address for Wake-on-LAN (Optional)",
+          "wake_entity": "Smart Plug Switch (Fallback Wake & Power Monitoring)",
+          "power_cycle_wake": "Power-cycle smart plug if WoL is unavailable (for Deep Sleep)",
           "power_sensor": "Smart Plug Power Sensor in Watts (Optional)",
-          "iptv_url": "IPTV / OTT Navigator Launch URL"
+          "slot_ott": "Launcher Slot — OTT Navigator",
+          "slot_vradio": "Launcher Slot — VRadio",
+          "slot_xiaomi_home": "Launcher Slot — Xiaomi Home",
+          "slot_tv_manager": "Launcher Slot — TV Manager",
+          "slot_solid_explorer": "Launcher Slot — Solid Explorer",
+          "slot_kodi": "Launcher Slot — Kodi",
+          "settings_steps": "Settings ⚙️ — Top-Bar Steps Right from Home (Default: 4)"
         }
       }
     }
