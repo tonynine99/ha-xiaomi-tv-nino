@@ -8,6 +8,13 @@ CONF_WAKE_ENTITY = "wake_entity"
 CONF_POWER_CYCLE_WAKE = "power_cycle_wake"
 CONF_POWER_SENSOR = "power_sensor"
 
+CONF_SLOT_OTT = "slot_ott"
+CONF_SLOT_VRADIO = "slot_vradio"
+CONF_SLOT_XIAOMI_HOME = "slot_xiaomi_home"
+CONF_SLOT_TV_MANAGER = "slot_tv_manager"
+CONF_SLOT_SOLID_EXPLORER = "slot_solid_explorer"
+CONF_SLOT_KODI = "slot_kodi"
+
 DEFAULT_NAME = "Xiaomi TV 4S"
 DEFAULT_PORT_REMOTE = 6466
 DEFAULT_PORT_PAIRING = 6467
@@ -30,9 +37,9 @@ REMOTE_KEYS: dict[str, tuple[str, str, str]] = {
     "apps": ("◈ ⊞ Apps", "LONG_HOME", "mdi:apps"),
     "channel_up": ("◉ △ Channel Up", "CHANNEL_UP", "mdi:chevron-up-box"),
     "channel_down": ("◉ ▽ Channel Down", "CHANNEL_DOWN", "mdi:chevron-down-box"),
-    "mute": ("◉ 🔇 Mute", "VOLUME_MUTE", "mdi:volume-off"),
-    "volume_down": ("◉ 🔉 Volume Down", "VOLUME_DOWN", "mdi:volume-minus"),
-    "volume_up": ("◉ 🔊 Volume Up", "VOLUME_UP", "mdi:volume-plus"),
+    "mute": ("◉ ✕ Mute", "VOLUME_MUTE", "mdi:volume-off"),
+    "volume_down": ("◉ − Volume Down", "VOLUME_DOWN", "mdi:volume-minus"),
+    "volume_up": ("◉ + Volume Up", "VOLUME_UP", "mdi:volume-plus"),
     "play_pause": ("◰ ⏯ Play / Pause", "MEDIA_PLAY_PAUSE", "mdi:play-pause"),
     "stop": ("◰ ⏹ Stop", "MEDIA_STOP", "mdi:stop"),
     "power_on": ("◲ ⏻ Power On", "POWER_ON", "mdi:power-plug"),
@@ -41,21 +48,66 @@ REMOTE_KEYS: dict[str, tuple[str, str, str]] = {
 
 APP_BUTTONS: dict[str, tuple[str, str, str]] = {
     "launch_smarttube": ("◳ ▶ SmartTube", "https://youtube.com", "mdi:youtube"),
-    "launch_live_tv": ("◳ 📺 Live TV", "content://android.media.tv/channel/1", "mdi:television-classic"),
+    "launch_live_tv": ("◳ ▸ Live TV", "content://android.media.tv/channel/1", "mdi:television-classic"),
     "launch_hdmi_1": (
-        "◳ ⊞ HDMI 1",
+        "◳ ▸ HDMI 1",
         "content://android.media.tv/passthrough/com.mediatek.tvinput%2F.hdmi.HDMIInputService%2FHW2",
         "mdi:hdmi-port",
     ),
     "launch_hdmi_2": (
-        "◳ ⊞ HDMI 2 (ARC)",
+        "◳ ▸ HDMI 2 (ARC)",
         "content://android.media.tv/passthrough/com.mediatek.tvinput%2F.hdmi.HDMIInputService%2FHW3",
         "mdi:hdmi-port",
     ),
     "launch_hdmi_3": (
-        "◳ ⊞ HDMI 3",
+        "◳ ▸ HDMI 3",
         "content://android.media.tv/passthrough/com.mediatek.tvinput%2F.hdmi.HDMIInputService%2FHW4",
         "mdi:hdmi-port",
+    ),
+}
+
+SLOT_APP_BUTTONS: dict[str, tuple[str, str, str, str, int]] = {
+    "launch_ott": (
+        "◳ ▸ OTT Navigator",
+        CONF_SLOT_OTT,
+        "studio.scillarium.ottnavigator",
+        "mdi:television-play",
+        1,
+    ),
+    "launch_vradio": (
+        "◳ ▸ VRadio",
+        CONF_SLOT_VRADIO,
+        "com.ilv.vradio",
+        "mdi:radio",
+        3,
+    ),
+    "launch_xiaomi_home": (
+        "◳ ▸ Xiaomi Home",
+        CONF_SLOT_XIAOMI_HOME,
+        "com.xiaomi.smarthome.tv.global4",
+        "mdi:home-automation",
+        4,
+    ),
+    "launch_tv_manager": (
+        "◳ ▸ TV Manager",
+        CONF_SLOT_TV_MANAGER,
+        "com.xiaomi.mitv.tvmanager",
+        "mdi:tune-variant",
+        5,
+    ),
+    "launch_solid_explorer": (
+        "◳ ▸ Solid Explorer",
+        CONF_SLOT_SOLID_EXPLORER,
+        "pl.solidexplorer2",
+        "mdi:folder-multiple",
+        6,
+    ),
+    "launch_kodi": (
+        "◳ ▸ Kodi",
+        CONF_SLOT_KODI,
+        "org.xbmc.kodi",
+        "mdi:kodi",
+        7,
     ),
 }
 
