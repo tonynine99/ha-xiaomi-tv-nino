@@ -24,6 +24,7 @@ from .const import (
     CONF_NAME,
     CONF_POWER_CYCLE_WAKE,
     CONF_POWER_SENSOR,
+    CONF_SETTINGS_STEPS,
     CONF_WAKE_ENTITY,
     DEFAULT_NAME,
     DOMAIN,
@@ -104,6 +105,13 @@ class XiaomiTVNinoCoordinator:
             return int(val)
         except (TypeError, ValueError):
             return default_slot
+
+    def get_settings_steps(self) -> int:
+        val = self._opts.get(CONF_SETTINGS_STEPS, 4)
+        try:
+            return int(val)
+        except (TypeError, ValueError):
+            return 4
 
     def _load_energy_safe(self) -> None:
         try:
@@ -353,6 +361,14 @@ class XiaomiTVNinoCoordinator:
                 self._remote.send_key_command("HOME", "START_LONG")
                 await asyncio.sleep(0.6)
                 self._remote.send_key_command("HOME", "END_LONG")
+            elif key_code == "REBOOT_TV":
+                self._remote.send_key_command("POWER", "START_LONG")
+                await asyncio.sleep(1.8)
+                self._remote.send_key_command("POWER", "END_LONG")
+                await asyncio.sleep(0.6)
+                self._remote.send_key_command("DPAD_DOWN")
+                await asyncio.sleep(0.3)
+                self._remote.send_key_command("DPAD_CENTER")
             else:
                 self._remote.send_key_command(key_code)
             self._touch_last_seen()
@@ -389,6 +405,24 @@ class XiaomiTVNinoCoordinator:
         await self.async_send_key("HOME")
         await asyncio.sleep(0.45)
         for _ in range(slot_num - 1):
+            await self.async_send_key("DPAD_RIGHT")
+            await asyncio.sleep(0.30)
+        await self.async_send_key("DPAD_CENTER")
+
+    async def async_launch_settings(self) -> None:
+        steps = self.get_settings_steps()
+        if not self.is_connected or steps < 0:
+            return
+        if self.current_app == "com.android.tv.settings":
+            _LOGGER.debug("Settings is already active on %s, skipping macro", self.host)
+            return
+        await self.async_send_key("HOME")
+        await asyncio.sleep(0.8)
+        await self.async_send_key("HOME")
+        await asyncio.sleep(0.45)
+        await self.async_send_key("DPAD_UP")
+        await asyncio.sleep(0.35)
+        for _ in range(steps):
             await self.async_send_key("DPAD_RIGHT")
             await asyncio.sleep(0.30)
         await self.async_send_key("DPAD_CENTER")
