@@ -31,6 +31,9 @@ async def async_setup_entry(
                 )
             )
 
+    if coordinator.get_settings_steps() >= 0:
+        entities.append(XiaomiTVNinoSettingsButton(coordinator))
+
     entities.append(XiaomiTVNinoCheckConsumptionButton(coordinator))
     async_add_entities(entities)
 
@@ -102,6 +105,19 @@ class XiaomiTVNinoSlotAppButton(ButtonEntity):
     async def async_press(self) -> None:
         slot_num = self._coordinator.get_app_slot(self._slot_conf_key)
         await self._coordinator.async_launch_slot_app(slot_num, self._target_pkg)
+
+class XiaomiTVNinoSettingsButton(ButtonEntity):
+    _attr_has_entity_name = True
+
+    def __init__(self, coordinator: XiaomiTVNinoCoordinator) -> None:
+        self._coordinator = coordinator
+        self._attr_unique_id = f"{coordinator.host}_btn_launch_settings"
+        self._attr_name = "◳ ▸ Settings"
+        self._attr_icon = "mdi:cog"
+        self._attr_device_info = coordinator.device_info
+
+    async def async_press(self) -> None:
+        await self._coordinator.async_launch_settings()
 
 class XiaomiTVNinoCheckConsumptionButton(ButtonEntity):
     _attr_has_entity_name = True
