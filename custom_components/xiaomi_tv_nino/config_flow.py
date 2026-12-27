@@ -18,6 +18,7 @@ from .const import (
     CONF_NAME,
     CONF_POWER_CYCLE_WAKE,
     CONF_POWER_SENSOR,
+    CONF_SETTINGS_STEPS,
     CONF_SLOT_KODI,
     CONF_SLOT_OTT,
     CONF_SLOT_SOLID_EXPLORER,
@@ -44,10 +45,29 @@ SLOT_OPTIONS: list[selector.SelectOptionDict] = [
     {"value": "8", "label": "Slot 8"},
 ]
 
+SETTINGS_STEP_OPTIONS: list[selector.SelectOptionDict] = [
+    {"value": "-1", "label": "Disabled (Hidden)"},
+    {"value": "0", "label": "0 Steps Right"},
+    {"value": "1", "label": "1 Step Right"},
+    {"value": "2", "label": "2 Steps Right"},
+    {"value": "3", "label": "3 Steps Right"},
+    {"value": "4", "label": "4 Steps Right (Default)"},
+    {"value": "5", "label": "5 Steps Right"},
+    {"value": "6", "label": "6 Steps Right"},
+]
+
 def _slot_selector() -> selector.SelectSelector:
     return selector.SelectSelector(
         selector.SelectSelectorConfig(
             options=SLOT_OPTIONS,
+            mode=selector.SelectSelectorMode.DROPDOWN,
+        )
+    )
+
+def _settings_selector() -> selector.SelectSelector:
+    return selector.SelectSelector(
+        selector.SelectSelectorConfig(
+            options=SETTINGS_STEP_OPTIONS,
             mode=selector.SelectSelectorMode.DROPDOWN,
         )
     )
@@ -87,6 +107,7 @@ class XiaomiTVNinoConfigFlow(ConfigFlow, domain=DOMAIN):
                 CONF_SLOT_TV_MANAGER: int(user_input.get(CONF_SLOT_TV_MANAGER, "5")),
                 CONF_SLOT_SOLID_EXPLORER: int(user_input.get(CONF_SLOT_SOLID_EXPLORER, "6")),
                 CONF_SLOT_KODI: int(user_input.get(CONF_SLOT_KODI, "7")),
+                CONF_SETTINGS_STEPS: int(user_input.get(CONF_SETTINGS_STEPS, "4")),
             }
             self._user_input = cleaned
 
@@ -137,6 +158,7 @@ class XiaomiTVNinoConfigFlow(ConfigFlow, domain=DOMAIN):
                 vol.Optional(CONF_SLOT_TV_MANAGER, default="5"): _slot_selector(),
                 vol.Optional(CONF_SLOT_SOLID_EXPLORER, default="6"): _slot_selector(),
                 vol.Optional(CONF_SLOT_KODI, default="7"): _slot_selector(),
+                vol.Optional(CONF_SETTINGS_STEPS, default="4"): _settings_selector(),
             }
         )
 
@@ -196,6 +218,7 @@ class XiaomiTVNinoOptionsFlow(OptionsFlow):
                 CONF_SLOT_TV_MANAGER: int(user_input.get(CONF_SLOT_TV_MANAGER, "5")),
                 CONF_SLOT_SOLID_EXPLORER: int(user_input.get(CONF_SLOT_SOLID_EXPLORER, "6")),
                 CONF_SLOT_KODI: int(user_input.get(CONF_SLOT_KODI, "7")),
+                CONF_SETTINGS_STEPS: int(user_input.get(CONF_SETTINGS_STEPS, "4")),
             }
             return self.async_create_entry(title="", data=updated)
 
@@ -235,6 +258,7 @@ class XiaomiTVNinoOptionsFlow(OptionsFlow):
         schema_fields[vol.Optional(CONF_SLOT_TV_MANAGER, default=str(current.get(CONF_SLOT_TV_MANAGER, 5)))] = _slot_selector()
         schema_fields[vol.Optional(CONF_SLOT_SOLID_EXPLORER, default=str(current.get(CONF_SLOT_SOLID_EXPLORER, 6)))] = _slot_selector()
         schema_fields[vol.Optional(CONF_SLOT_KODI, default=str(current.get(CONF_SLOT_KODI, 7)))] = _slot_selector()
+        schema_fields[vol.Optional(CONF_SETTINGS_STEPS, default=str(current.get(CONF_SETTINGS_STEPS, 4)))] = _settings_selector()
 
         return self.async_show_form(
             step_id="init",
