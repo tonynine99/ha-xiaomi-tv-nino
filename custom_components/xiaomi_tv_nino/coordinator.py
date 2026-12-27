@@ -30,12 +30,12 @@ from .const import (
     ENERGY_FILE,
     KEY_FILE,
     POWER_CYCLE_DELAY,
+    SLOT_APP_BUTTONS,
     WAKE_COOLDOWN_SECONDS,
     format_app_name,
 )
 
 _LOGGER = logging.getLogger(__name__)
-
 
 def _send_magic_packet(mac_address: str) -> None:
     clean = mac_address.replace(":", "").replace("-", "").strip()
@@ -46,7 +46,6 @@ def _send_magic_packet(mac_address: str) -> None:
         sock.setsockopt(socket.SOL_SOCKET, socket.SO_BROADCAST, 1)
         sock.sendto(packet, ("255.255.255.255", 9))
 
-
 class XiaomiTVNinoCoordinator:
     def __init__(self, hass: HomeAssistant, entry: ConfigEntry) -> None:
         self.hass = hass
@@ -54,6 +53,7 @@ class XiaomiTVNinoCoordinator:
         self._listeners: list[callback] = []
 
         opts = {**entry.data, **entry.options}
+        self._opts = opts
         self.host: str = opts[CONF_HOST]
         self.name: str = opts.get(CONF_NAME, DEFAULT_NAME)
         self.mac: str = (opts.get(CONF_MAC) or "").strip()
@@ -92,6 +92,18 @@ class XiaomiTVNinoCoordinator:
         self._last_energy_tick: float = time.monotonic()
         self._last_energy_save: float = time.monotonic()
         self._load_energy_safe()
+
+    def get_app_slot(self, slot_conf_key: str) -> int:
+        default_slot = 0
+        for _key, (_name, conf_k, _pkg, _icon, def_val) in SLOT_APP_BUTTONS.items():
+            if conf_k == slot_conf_key:
+                default_slot = def_val
+                break
+        val = self._opts.get(slot_conf_key, default_slot)
+        try:
+            return int(val)
+        except (TypeError, ValueError):
+            return default_slot
 
     def _load_energy_safe(self) -> None:
         try:
@@ -300,7 +312,6 @@ class XiaomiTVNinoCoordinator:
             self._async_initial_connect(),
             f"{DOMAIN}_{self.host}_connect",
         )
-
     async def _async_initial_connect(self) -> None:
         try:
             await self._remote.async_generate_cert_if_missing()
@@ -366,6 +377,21 @@ class XiaomiTVNinoCoordinator:
         except Exception:
             self.connection_errors += 1
             self._notify_listeners()
+
+    async def async_launch_slot_app(self, slot_num: int, target_pkg: str) -> None:
+        if not self.is_connected or slot_num <= 0:
+            return
+        if self.current_app == target_pkg:
+            _LOGGER.debug("App %s is already active on %s, skipping slot macro", target_pkg, self.host)
+            return
+        await self.async_send_key("HOME")
+        await asyncio.sleep(0.8)
+        await self.async_send_key("HOME")
+        await asyncio.sleep(0.45)
+        for _ in range(slot_num - 1):
+            await self.async_send_key("DPAD_RIGHT")
+            await asyncio.sleep(0.30)
+        await self.async_send_key("DPAD_CENTER")
 
     async def async_send_raw(
         self,
