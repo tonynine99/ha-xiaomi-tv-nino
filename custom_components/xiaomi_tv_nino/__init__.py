@@ -85,6 +85,8 @@ async def _cleanup_stale_entities(
     for key, (_name, slot_conf_key, _pkg, _icon, _default_slot) in SLOT_APP_BUTTONS.items():
         if coordinator.get_app_slot(slot_conf_key) > 0:
             valid_unique_ids.add(f"{host}_btn_{key}")
+    if coordinator.get_settings_steps() >= 0:
+        valid_unique_ids.add(f"{host}_btn_launch_settings")
 
     for entity_entry in er.async_entries_for_config_entry(ent_reg, entry.entry_id):
         if entity_entry.unique_id not in valid_unique_ids:
