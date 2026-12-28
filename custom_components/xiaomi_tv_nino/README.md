@@ -1,23 +1,3 @@
-<p align="center">
-  <img src="custom_components/xiaomi_tv_nino/logo.png" alt="Xiaomi TV 4S (ARU / NINO)" width="180">
-</p>
-
-<h1 align="center">Xiaomi TV 4S (ARU / NINO) for Home Assistant</h1>
-
-<p align="center">
-  <strong>Zero-ADB · Local Push · Instant WoL &amp; Standby Wake · Direct HDMI Inputs · Smart Slot Launcher · Hardware Reboot · Built-in Energy Ledger</strong>
-</p>
-
-<p align="center">
-  <a href="https://github.com"><img src="https://shields.io" alt="HACS Custom"></a>
-  <img src="https://shields.io" alt="Home Assistant 2024.1+">
-  <img src="https://shields.io" alt="Local Push">
-  <img src="https://shields.io" alt="Zero ADB">
-  <img src="https://shields.io" alt="MIT License">
-  <img src="https://shields.io" alt="Independent / Freedom">
-</p>
-
----
 
 ## Overview
 
