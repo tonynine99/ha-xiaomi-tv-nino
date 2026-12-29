@@ -1,4 +1,4 @@
-
+Xiaomi TV 4S (ARU / NINO) — v1.6.0 Final
 ## Overview
 
 **Xiaomi TV 4S (ARU / NINO)** is a rock-solid, 100% local Home Assistant integration engineered specifically for **Xiaomi Mi TV 4S (`MiTV-MSSP1` / `L55M5-5ARU`)** and MediaTek-based Android TV 9 sets.
